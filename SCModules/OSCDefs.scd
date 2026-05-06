@@ -137,7 +137,7 @@
 				(~setupPath++"ExternalModules/diegodorado-tidal-synths/loadAll.scd").load();
 			}
 			{msg[1].asString == "rsynths"} {
-				currentEnvironment.put(\renickPath, ~setupPath++"/ExternalModules/tidal-playground/synths/");
+				currentEnvironment.put(\renickPath, ~setupPath++"ExternalModules/tidal-playground/synths");
 				(~setupPath++"/SCModules/RenickSynths.scd").load();
 			}
 			{msg[1].asString == "lsynths"} {

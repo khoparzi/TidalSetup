@@ -1,0 +1,63 @@
+-- Visual control parameters for Tidal live patterns
+let genre = pS "genre"
+let scanlines = pF "scanlines" -- 0.0 (crisp) to 1.0 (heavy CRT scanlines) for GlitchChromaticShader
+let crt = pF "crt"             -- quick synonym for scanlines
+let chromatic = pF "chromatic" -- 0.000 (crisp) to 0.030 (heavy split) for chromatic RGB displacement
+let rgbsplit = pF "chromatic"   -- quick synonym for chromatic
+let bloom = pF "bloom"
+let wireframe = pI "wireframe"
+let particles = pF "particles"
+let pspeed = pF "pspeed"
+let psize = pF "psize"
+let pshape = pS "pshape"  -- "circle", "square", "up", "down", "diamond", "hex", "merge" or 0..6
+let tree = pI "tree"      -- 1 (enable 3D git trees layer) or 0 (disable)
+let bgfade = pF "bgfade"  -- 0.0 (deep cosmic dark) to 1.0 (pure stark white)
+let white = pF "white"    -- quick synonym for bgfade
+let zlogo = pF "zlogo"           -- brings logo forward in front of circles (0 = behind, 30 = in front)
+let logoz = pF "logoz"           -- synonym for zlogo
+let ringrot = pF "ringyrot"       -- adds (Y-axis) rotation to the circles (0.0 to 3.0)
+let circlerot = pF "circlerot"   -- synonym for ringrot
+let ringspeed = pF "ringspeed"   -- speed multiplier for circle rotation (0.0 to 4.0)
+let circlespeed = pF "circlespeed" -- synonym for ringspeed
+let term = pI "term"              -- 1 (show terminal overlay) or 0 (hide)
+let sidecopies = pI "sidecopies"  -- 1 (enable copy on side screens) or 0 (center only)
+let termpitch = pF "termpitch"    -- center screen pitch tilt (-60 to +60 degrees)
+let sideyaw = pF "sideyaw"        -- side screens inward yaw tilt (0 to 60 degrees)
+let termcrop = pF "termcrop"      -- title bar crop in pixels (e.g. 35)
+let termop = pF "termop"          -- 0.0 to 1.0 (terminal opacity)
+let termblend = pS "termblend"    -- "screen", "normal", "lighten", "difference"
+
+let hrot = pF "hrot"
+let hscale = pF "hscale"
+let hpix = pI "hpix"
+let hrep = pI "hrep"
+let hkaleid = pI "hkaleid"
+let ringxrot = pF "ringxrot"
+let ringrotx = pF "ringxrot"
+let ringyrot = pF "ringyrot"
+let ringroty = pF "ringyrot"
+let ringwave = pI "ringwave"
+let ringwavespeed = pF "ringwavespeed"
+let ringwaves = pF "ringwavespeed"
+
+-- Typography layer controls (openFrameworks engine / of-type branch)
+let largetext = pS "largetext"    -- static large sans-serif headline text ("" clears space)
+let typelarge = pS "typelarge"    -- synonym for largetext
+let largevis = pI "large"            -- 1 (large text on) or 0 (off)
+let largeon = pI "largeon"        -- synonym for large
+let largesize = pF "largesize"    -- large text size in px (20.0 to 400.0)
+let largepost = pI "largepost"    -- 1 (apply post-FX to large text) or 0 (render clean)
+let floodtext = pS "floodtext"    -- repeated small text string flooding the screen
+let typeflood = pS "typeflood"    -- synonym for floodtext
+let floodvis = pI "flood"            -- 1 (flood text on) or 0 (off)
+let floodon = pI "floodon"        -- synonym for flood
+let floodsize = pF "floodsize"    -- flood text size in px (8.0 to 96.0)
+let indent = pF "indent"          -- per-row starting indent in px (-300.0 to 300.0)
+let typeindent = pF "typeindent"  -- synonym for indent
+let typespacing = pF "typespacing" -- horizontal gap between repetitions in px (0.0 to 120.0)
+let floodpost = pI "floodpost"    -- 1 (apply post-FX to flood text) or 0 (render clean)
+let typepost = pS "typepost"      -- "all", "none", "hydra", "bloom", "glitch", "colorgrade"
+let flood text = once $ s "vis" # floodtext (pure text) # floodon 1
+let flood' text = once $ s "vis" # floodtext (pure (fst text)) # floodsize (pure (snd text)) # floodon 1
+let flood'' text = once $ s "vis" # floodtext (pure (fst text)) # typeindent (pure (snd text)) # floodon 1
+let banner text = once $ s "vis" # largetext (pure text) # largeon 1

@@ -92,3 +92,16 @@ let bo p = trunc (segment 8 $ slow 2 $ saw + 0.125) $ p
     funkSpread = spread ($)
     funkySpread = spreadChoose ($)
     restEvery m = every m (# silence)
+    breakEffect1 = spreadf [id, id, id, (# dels' 0.2 1 0.5)]
+    breakEffect2 = spreadf [id, id, id, id, id, id, (# dels' 0.2 1 0.5), (# del' 0.25 (1/32)  0.5)]
+    breakEffect3 = spreadf [id, id, id, id, id, id, (# hpf 400), linger "0.25 0.5 0.125"]
+:{
+-- Beat chops
+let beatbites = [
+     "0 1 2 3 4 5 6 7"
+     , "0 ~!3 1 ~!3"
+     , "0 1 1 2 4 [1|7] [~|5|5|5] 6"
+     , "0 1 2 4 5 3 7 2" -- 3
+     , "[0|1] [2|1] 4 5 [3|1] 7 2 <0 3>"
+     ]
+:}

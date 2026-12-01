@@ -249,55 +249,32 @@
 			}, '/sampleInfo', nil, 57120);
 		OSCdef.new(\nosidechain, {
 			arg msg;
-			msg[1].postln;
-			if (msg[1] == 1, {
-			  ~d1.outBus = 0;
-			  ~bus.free;
-			  "\n\nNo Sidechain now".postln;
-			});
+			~d1.outBus = 0;
+			~bus.free;
+			"\n\nNo Sidechain now".postln;
 			}, '/noside', nil, 57120);
-
 		OSCdef.new(\sidechained, {
 			arg msg;
-			if (msg[1] == 1, {
-    			// Sidechain d1 with d2
-    			~sidechainBus = Bus.audio(s, numChannels:2);
-    			~d1.outBus = ~sidechainBus;
-    			(
-    				Ndef(\d1side, {
-    					var control = InBus.ar(~d2.dryBus, 2).sum;
-    					var dirt = InBus.ar(~sidechainBus, 2);
-    					~d1side = Compander.ar(dirt, control, thresh: 0.001, slopeBelow: 1.0,
-    						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
-    					}).play;
-    				"\n\norbit 1 is now sidechained by orbit 2".postln;
-    				)
-            });
-            /*
-            arg msg;
-			if (msg[1] == 1, {
-    			// Sidechain d1 with d2
-    			~sidechainBus = Bus.audio(s, numChannels:2);
-    			~d1.outBus = ~sidechainBus;
-    			(
-    				Ndef(\d1side, {
-    					var control = InBus.ar(~d2.dryBus, 2).sum;
-    					var dirt = InBus.ar(~sidechainBus, 2);
-    					~d1side = Compander.ar(dirt, control, thresh: 0.001, slopeBelow: 1.0,
-    						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
-    					}).play;
-    				"\n\norbit 1 is now sidechained by orbit 2".postln;
-    				)
-            });
-            */
+			// Sidechain d1 with d2
+			~sidechainBus = Bus.audio(s, numChannels:2);
+			~d1.outBus = ~sidechainBus;
+			(
+				Ndef(\d1side, {
+					var control = InBus.ar(~d2.dryBus, 2).sum;
+					var dirt = InBus.ar(~sidechainBus, 2);
+					~d1Side = Compander.ar(dirt, control, thresh: \thresh.kr(0.001, 0.05), slopeBelow: 1.0,
+						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
+					}).play;
+				"\n\norbit 1 is now sidechained by orbit 2".postln;
+				)
 			}, '/sidechained', nil, 57120);
 
-/*        OSCdef.new(\sidethresh, {
+		OSCdef.new(\sidethresh, {
 	       arg msg;
-	       // Named control
-	       "\n\nCompressor threshold now".postln;
-	       msg.post;
-        }, '/sidethresh', 57120);*/
+           // Need to make it work as a named control
+           // ~d1Side.set(\thresh, msg[1]);
+           "Threshold would be set to (disabled): ".post; msg[1].postln;
+        }, '/sidethresh', nil, 57120);
 
 		OSCdef.new(\setsidechain, {
 			arg msg;

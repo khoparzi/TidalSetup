@@ -1,9 +1,15 @@
 import qualified Sound.Osc as OSC
-import qualified Sound.Osc.Fd as FD
+import qualified Sound.Osc.Fd as OSC
+-- import qualified Network.Socket as N
+-- import qualified Sound.Osc.Fd as O
+-- import qualified Sound.Osc.Time.Timeout as O
+-- import qualified Sound.Osc.Transport.Fd.Udp as OFd
 import System.IO.Unsafe (unsafePerformIO)
 
 -- sendOsc :: OSC.Address_Pattern -> String -> IO ()
 let otherHead = (!! 0)
+    -- sendOsc path str = sendO False (sListen tidal) (otherHead $ sCxs tidal) $ O.Message path [O.string str]
+    -- sendOsc path str = OFd.sendTo O.Udp (O.Packet_Message $ O.Message path [O.string str]) (N.addrAddress "localhost")
     sendOsc path str = sendO False (sListen tidal) (otherHead $ sCxs tidal) $ OSC.Message path [OSC.string str]
 
 let tosc m = sendOsc m ""

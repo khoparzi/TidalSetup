@@ -14,3 +14,8 @@ let f = pF "f"
     tFreq = pF "tFreq"
     overlap = pF "overlap"
     numOsc = pF "numOsc"
+-- For additive
+    partials = pI "tilt"
+    tilt = pI "tilt"
+-- For Sample loading
+    folder = pS "folder"

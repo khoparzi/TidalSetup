@@ -465,12 +465,13 @@ SynthDef(\additivegliss, {
 // From Nathan Ho's example
 // https://www.youtube.com/watch?v=C2C0nqtIHRg
 SynthDef(\additive, {
-  arg freqs = 60;
+  arg tilt = -3, freq = 60;
   var snd, numPartials = 60, index;
   index = (1..numPartials);
-  freqs = freqs * index * (1 + (index * index * 0.001)).sqrt;
-  snd = SinOsc.ar(freqs);
-  snd = snd * (log2(index) * \tilt.kr(-3)).dbamp;
+  freq = freq * index * (1 + (index * index * 0.001)).sqrt;
+  snd = SinOsc.ar(freq);
+  // snd = snd * (log2(index) * \tilt.kr(-3)).dbamp;
+  snd = snd * (log2(index) * tilt.sin.abs).dbamp;
   // snd = snd * (1 - log2(n * MouseX.kr(1, 16)).sin.abs);
   snd = snd.sum ! 2;
   snd = snd * -20.dbamp;

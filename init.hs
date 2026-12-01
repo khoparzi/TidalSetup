@@ -28,6 +28,8 @@ import Control.Applicative
 
 :script /Users/khoparzi/Dev/TidalSetup/TidalModules/SuperFM.hs
 
+:script /Users/khoparzi/Dev/TidalSetup/TidalModules/HubParams.hs
+
 -- :script /Users/khoparzi/Dev/TidalSetup/TidalModules/Redirt.hs
 
 :set prompt "GoBombastic!>"

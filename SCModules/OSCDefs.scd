@@ -137,7 +137,7 @@
 				(~setupPath++"ExternalModules/diegodorado-tidal-synths/loadAll.scd").load();
 			}
 			{msg[1].asString == "rsynths"} {
-				currentEnvironment.put(\renickPath, ~setupPath++"ExternalModules/tidal-playground/synths");
+				currentEnvironment.put(\renickPath, ~setupPath++"/ExternalModules/tidal-playground/synths");
 				(~setupPath++"/SCModules/RenickSynths.scd").load();
 			}
 			{msg[1].asString == "lsynths"} {
@@ -190,39 +190,115 @@
 			s.freqscope;
 			}, '/openscope', nil, 57120);
 		OSCdef.new(\showsynths, {
-			arg msg;
+			arg msg; var skipPrefixes = ["system_", "dirt_", "spectral-", "dj-"];
 			// Show synths
-			{
-				SynthDescLib.global.read;
-				0.2.wait;
-				SynthDescLib.global.browse;
-			}.fork;
+            SynthDescLib.global.synthDescs.keysValuesDo({ |key, desc|
+                var name = key.asString;
+                var isInternal = desc.metadata.tryPerform(\at, \shouldNotSend) == true;
+                var hasSkipPrefix = skipPrefixes.any({ |prefix| name.beginsWith(prefix) });
+
+                if (isInternal.not and: { hasSkipPrefix.not }) {
+                    key.postln;
+                };
+            });
 			}, '/showsynths', nil, 57120);
+
+		OSCdef.new(\showparamlist, {
+    		arg msg;
+            var desc = SynthDescLib.global.at(msg[1].asSymbol);
+
+            if (desc.notNil) {
+                msg[1].postln;
+                desc.controls.do({ |ctrl|
+                    if (ctrl.name != '?') {
+                        ("  " ++ ctrl.name ++ ": " ++ ctrl.defaultValue).postln;
+                    };
+                });
+            } {
+                ("SynthDef '" ++ msg[1] ++ "' not found in SynthDescLib.").postln;
+            };
+		}, '/showparamlist', nil, 57120);
+
+		OSCdef.new(\showparams, {
+			arg msg; var skipPrefixes = ["system_", "dirt_", "spectral-", "dj-"];
+			// Show arguments
+    		var filtered = SynthDescLib.global.synthDescs.select({ |desc, key|
+                var name = key.asString;
+                var isInternal = desc.metadata.tryPerform(\at, \shouldNotSend) == true;
+                var hasSkipPrefix = skipPrefixes.any({ |prefix| name.beginsWith(prefix) });
+
+                isInternal.not and: { hasSkipPrefix.not };
+            });
+
+			// Show synths
+            filtered.keys.asArray.sort.do({ |key|
+                var desc = filtered[key];
+                key.postln;
+
+                desc.controls.do({ |ctrl|
+                    // Skip internal/unnamed controls (like '?' used for internal routing)
+                    if (ctrl.name != '?') {
+                        ("  " ++ ctrl.name ++ ": " ++ ctrl.defaultValue).postln;
+                    };
+                });
+            });
+		}, '/showparams', nil, 57120);
 		OSCdef.new(\sampleInfo, {
 			arg msg;
 			~dirt.postSampleInfo;
 			}, '/sampleInfo', nil, 57120);
 		OSCdef.new(\nosidechain, {
 			arg msg;
-			~d1.outBus = 0;
-			~bus.free;
-			"\n\nNo Sidechain now".postln;
+			msg[1].postln;
+			if (msg[1] == 1, {
+			  ~d1.outBus = 0;
+			  ~bus.free;
+			  "\n\nNo Sidechain now".postln;
+			});
 			}, '/noside', nil, 57120);
+
 		OSCdef.new(\sidechained, {
 			arg msg;
-			// Sidechain d1 with d2
-			~sidechainBus = Bus.audio(s, numChannels:2);
-			~d1.outBus = ~sidechainBus;
-			(
-				Ndef(\d1side, {
-					var control = InBus.ar(~d2.dryBus, 2).sum;
-					var dirt = InBus.ar(~sidechainBus, 2);
-					Compander.ar(dirt, control, thresh: 0.001, slopeBelow: 1.0,
-						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
-					}).play;
-				"\n\norbit 1 is now sidechained by orbit 2".postln;
-				)
+			if (msg[1] == 1, {
+    			// Sidechain d1 with d2
+    			~sidechainBus = Bus.audio(s, numChannels:2);
+    			~d1.outBus = ~sidechainBus;
+    			(
+    				Ndef(\d1side, {
+    					var control = InBus.ar(~d2.dryBus, 2).sum;
+    					var dirt = InBus.ar(~sidechainBus, 2);
+    					~d1side = Compander.ar(dirt, control, thresh: 0.001, slopeBelow: 1.0,
+    						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
+    					}).play;
+    				"\n\norbit 1 is now sidechained by orbit 2".postln;
+    				)
+            });
+            /*
+            arg msg;
+			if (msg[1] == 1, {
+    			// Sidechain d1 with d2
+    			~sidechainBus = Bus.audio(s, numChannels:2);
+    			~d1.outBus = ~sidechainBus;
+    			(
+    				Ndef(\d1side, {
+    					var control = InBus.ar(~d2.dryBus, 2).sum;
+    					var dirt = InBus.ar(~sidechainBus, 2);
+    					~d1side = Compander.ar(dirt, control, thresh: 0.001, slopeBelow: 1.0,
+    						slopeAbove: 0.651, clampTime: 0.05, relaxTime: 0.2)
+    					}).play;
+    				"\n\norbit 1 is now sidechained by orbit 2".postln;
+    				)
+            });
+            */
 			}, '/sidechained', nil, 57120);
+
+/*        OSCdef.new(\sidethresh, {
+	       arg msg;
+	       // Named control
+	       "\n\nCompressor threshold now".postln;
+	       msg.post;
+        }, '/sidethresh', 57120);*/
+
 		OSCdef.new(\setsidechain, {
 			arg msg;
 			~bus = Bus.audio(s, numChannels:2);
@@ -233,4 +309,25 @@
 				)
 			}.defer;
 			}, '/setsidechain', nil, 57120);
+
+        OSCdef.new(\enableMastering, {
+		    arg msg;
+			if (msg[1] == 1, {
+			  StageMaster.activate(numChannels: 2, compThreshold: 0.7, limiterLevel: 1.0, highEndDb: 3.0);
+			});
+		}, '/enableMastering', nil, 57120);
+
+		OSCdef.new(\disableMastering, {
+		    arg msg;
+			if (msg[1] == 1, {
+			  StageMaster.deactivate;
+			});
+		}, '/disableMastering', nil, 57120);
+
+		OSCdef.new(\masteringControls, {
+		    arg msg;
+			if (msg[1] == 1, {
+			  StageMaster.controls;
+			});
+		}, '/masteringControls', nil, 57120);
 	)
